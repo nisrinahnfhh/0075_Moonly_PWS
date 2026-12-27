@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const { sequelize, User, RefreshToken, CustomSymptom, Reminder } = require('../models');
-const { isEmail, isDate, today } = require('../utils/validate');
+const { isEmail, isDate, isValidName, isStrongPassword, today } = require('../utils/validate');
 const { signAccessToken, generateRefreshToken, REFRESH_DAYS } = require('../utils/token');
 
 exports.register = async (req, res) => {
@@ -10,15 +10,37 @@ exports.register = async (req, res) => {
   const birth_date = req.body.birth_date;
   const password = String(req.body.password || '');
 
-  if (!name || !email || !birth_date || !password) {
-    return res.status(400).json({ message: 'Nama, email, tanggal lahir, dan password wajib diisi' });
+  // Wajib diisi per field
+  if (!name) {
+    return res.status(400).json({ message: 'Nama wajib diisi' });
   }
-  if (!isEmail(email)) return res.status(400).json({ message: 'Format email tidak valid' });
+  if (!isValidName(name)) {
+    return res.status(400).json({
+      message: 'Nama tidak boleh mengandung angka atau karakter spesial, hanya huruf, spasi, titik (.), dan koma (,) untuk gelar'
+    });
+  }
+
+  if (!email) {
+    return res.status(400).json({ message: 'Email wajib diisi' });
+  }
+  if (!isEmail(email)) {
+    return res.status(400).json({ message: 'Format email harus menggunakan pola [isi]@[isi].[isi]' });
+  }
+
+  if (!birth_date || String(birth_date).trim() === '') {
+    return res.status(400).json({ message: 'Tanggal lahir wajib diisi' });
+  }
   if (!isDate(birth_date) || birth_date > today()) {
-    return res.status(400).json({ message: 'Tanggal lahir tidak valid' });
+    return res.status(400).json({ message: 'Tanggal lahir tidak valid (gunakan format YYYY-MM-DD dan tidak boleh melebihi hari ini)' });
   }
-  if (password.length < 8) {
-    return res.status(400).json({ message: 'Password minimal 8 karakter' });
+
+  if (!password) {
+    return res.status(400).json({ message: 'Password wajib diisi' });
+  }
+  if (!isStrongPassword(password)) {
+    return res.status(400).json({
+      message: 'Password wajib diisi minimal 8 karakter dengan kombinasi huruf dan angka'
+    });
   }
 
   const exist = await User.findOne({ where: { email } });
