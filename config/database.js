@@ -25,15 +25,28 @@ if (dialect === 'mysql') {
   );
 } else {
   const pg = require('pg');
-  const connectionUrl = process.env.POSTGRES_URL || process.env.DATABASE_URL;
-  const useSsl = process.env.DB_SSL === 'true';
+  const connectionUrl =
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL_NON_POOLING;
+
+  const isLocal =
+    connectionUrl?.includes('localhost') ||
+    connectionUrl?.includes('127.0.0.1');
+
+  const useSsl =
+    process.env.DB_SSL === 'true' ||
+    (connectionUrl ? !isLocal : false);
 
   const commonOptions = {
     dialect: 'postgres',
     dialectModule: pg,
     logging: false,
     pool: { max: 3, min: 0, idle: 10000 },
-    dialectOptions: useSsl ? { ssl: { require: true, rejectUnauthorized: false } } : {}
+    dialectOptions: useSsl
+      ? { ssl: { require: true, rejectUnauthorized: false } }
+      : {}
   };
 
   if (connectionUrl) {
