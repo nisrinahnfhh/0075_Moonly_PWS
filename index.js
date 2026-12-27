@@ -3,13 +3,47 @@ const express = require('express');
 const cors = require('cors');
 const docs = require('./docs/swagger');
 const auth = require('./middleware/auth');
-const { initDb } = require('./models');
+const db = require('./models');
+const { initDb } = db;
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 app.get('/', (req, res) => res.json({ message: 'Moonly API berjalan. Dokumentasi di /api-docs' }));
+
+app.get('/health', async (req, res) => {
+  const start = Date.now();
+  let dbStatus = 'disconnected';
+  let dbError = null;
+
+  try {
+    if (db.sequelize && typeof db.sequelize.authenticate === 'function') {
+      await db.sequelize.authenticate();
+    } else {
+      await initDb();
+    }
+    dbStatus = 'connected';
+  } catch (err) {
+    dbStatus = 'disconnected';
+    dbError = process.env.NODE_ENV === 'production' ? undefined : err.message;
+  }
+
+  const latencyMs = Date.now() - start;
+  const isHealthy = dbStatus === 'connected';
+
+  res.status(isHealthy ? 200 : 503).json({
+    status: isHealthy ? 'ok' : 'degraded',
+    uptimeSeconds: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+    database: {
+      status: dbStatus,
+      latencyMs,
+      ...(dbError ? { error: dbError } : {}),
+    },
+  });
+});
+
 app.use(docs);
 
 app.use(async (req, res, next) => {
