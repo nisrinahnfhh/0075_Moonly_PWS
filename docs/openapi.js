@@ -312,8 +312,10 @@ module.exports = {
     '/reminders': { get: op('Pengingat', 'Daftar pengingat', { res: { 200: ok('Berhasil', arr(ref('Reminder')), reminderList) }, codes: [401] }) },
     '/reminders/{id}': { put: op('Pengingat', 'Ubah pengingat', { params: [idParam], body: ['ReminderInput', reminderInEx], res: { 200: ok('Berhasil', ref('Message')) }, codes: [400, 401, 403, 404] }) },
     '/profile': {
-      get: op('Profil', 'Lihat profil', { res: { 200: ok('Berhasil', ref('Profile'), { contoh: ex('Contoh', profileData) }) }, codes: [401, 404] }),
-      put: op('Profil', 'Ubah profil', { body: ['ProfileInput', profileInEx], res: { 200: ok('Berhasil', ref('Message')) }, codes: [400, 401, 409] })
+      get: op('Profil', 'Lihat profil', { res: { 200: ok('Berhasil', ref('Profile'), { contoh: ex('Contoh', profileData) }) }, codes: [401, 404] })
+    },
+    '/profile/{id}': {
+      put: op('Profil', 'Ubah profil', { params: [idParam], body: ['ProfileInput', profileInEx], res: { 200: ok('Berhasil', ref('Message')) }, codes: [400, 401, 403, 404, 409] })
     },
     '/profile/password': { put: op('Profil', 'Ganti password', { body: ['PasswordInput', passwordEx], res: { 200: ok('Berhasil', ref('Message')) }, codes: [400, 401] }) }
   }
