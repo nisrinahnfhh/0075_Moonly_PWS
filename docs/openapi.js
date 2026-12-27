@@ -263,7 +263,7 @@ const crud = (tag, name, input, output, listQuery, inputEx, listEx) => ({
 
 const cy = crud('Siklus', 'siklus', 'CycleInput', 'Cycle', [query('month', 'integer', 10), query('year', 'integer', 2026)], cycleInEx, cycleList);
 const sy = crud('Gejala', 'gejala', 'SymptomInput', 'Symptom', [query('q', 'string', 'kram')], symptomInEx, symptomList);
-const lg = crud('Log Harian', 'log harian', 'LogInput', 'Log', [query('date', 'string', '2026-10-29'), query('symptom_id', 'integer', 1)], logInEx, logList);
+const lg = crud('Log Harian', 'log harian', 'LogInput', 'Log', [query('date', 'string', '2026-10-29')], logInEx, logList);
 
 module.exports = {
   openapi: '3.0.3',
