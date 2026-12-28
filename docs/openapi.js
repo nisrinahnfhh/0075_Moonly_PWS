@@ -317,6 +317,8 @@ module.exports = {
     '/profile/{id}': {
       put: op('Profil', 'Ubah profil', { params: [idParam], body: ['ProfileInput', profileInEx], res: { 200: ok('Berhasil', ref('Message')) }, codes: [400, 401, 403, 404, 409] })
     },
-    '/profile/password': { put: op('Profil', 'Ganti password', { body: ['PasswordInput', passwordEx], res: { 200: ok('Berhasil', ref('Message')) }, codes: [400, 401] }) }
+    '/profile/password/{id}': {
+      put: op('Profil', 'Ganti password', { params: [idParam], body: ['PasswordInput', passwordEx], res: { 200: ok('Berhasil', ref('Message')) }, codes: [400, 401, 403, 404] })
+    }
   }
 };

@@ -6,6 +6,6 @@ const router = express.Router();
 
 router.get('/', wrap(c.get));
 router.put('/:id', wrap(c.update));
-router.put('/password', wrap(c.changePassword));
+router.put('/password/:id', wrap(c.changePassword));
 
 module.exports = router;
