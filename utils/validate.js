@@ -30,4 +30,4 @@ function isStrongPassword(s) {
   return s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s);
 }
 
-module.exports = { today, isDate, isEmail };
+module.exports = { today, isDate, isEmail, isValidName, isStrongPassword };
