@@ -38,7 +38,9 @@ async function validate(body, userId, ignoreId = 0) {
   if (dup) return { error: 'Tanggal ini sudah memiliki log' };
 
   if (ids.length) {
-    const count = await CustomSymptom.count({ where: { user_id: userId, id: { [Op.in]: ids } } });
+        const count = await CustomSymptom.count({
+      where: { id: { [Op.in]: ids }, [Op.or]: [{ user_id: userId }, { is_default: true }] }
+    });
     if (count !== ids.length) return { error: 'Gejala tidak valid' };
   }
 
