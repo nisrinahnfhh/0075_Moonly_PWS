@@ -13,7 +13,7 @@ User.hasMany(RefreshToken, own);
 RefreshToken.belongsTo(User, { foreignKey: 'user_id' });
 User.hasMany(Cycle, own);
 Cycle.belongsTo(User, { foreignKey: 'user_id' });
-User.hasMany(CustomSymptom, own);
+User.hasMany(CustomSymptom, { foreignKey: { name: 'user_id', allowNull: true }, onDelete: 'CASCADE' });
 CustomSymptom.belongsTo(User, { foreignKey: 'user_id' });
 User.hasMany(DailyLog, own);
 DailyLog.belongsTo(User, { foreignKey: 'user_id' });
