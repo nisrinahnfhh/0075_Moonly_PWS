@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
-const { sequelize, User, RefreshToken, CustomSymptom, Reminder } = require('../models');
+const { sequelize, User, RefreshToken, Reminder } = require('../models');
 const { isEmail, isDate, today } = require('../utils/validate');
 const { signAccessToken, generateRefreshToken, REFRESH_DAYS } = require('../utils/token');
 
@@ -27,11 +27,6 @@ exports.register = async (req, res) => {
   const hash = await bcrypt.hash(password, 10);
   await sequelize.transaction(async (t) => {
     const user = await User.create({ name, email, password_hash: hash, birth_date }, { transaction: t });
-
-    await CustomSymptom.bulkCreate(
-      ['Kram', 'Jerawat', 'Sakit kepala'].map((n) => ({ user_id: user.id, name: n })),
-      { transaction: t }
-    );
 
     const besok = new Date(Date.now() + 24 * 60 * 60 * 1000);
     await Reminder.bulkCreate([
