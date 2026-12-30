@@ -4,8 +4,22 @@ const {
   sequelize, User, Cycle, CustomSymptom, DailyLog, Reminder
 } = require('./models');
 
+// REQ-SYM-11: gejala bawaan, satu untuk semua pengguna
+async function seedGejalaBawaan() {
+  const hasil = [];
+  for (const name of ['Kram', 'Jerawat', 'Sakit kepala']) {
+    const [row] = await CustomSymptom.findOrCreate({
+      where: { name, is_default: true },
+      defaults: { user_id: null }
+    });
+    hasil.push(row);
+  }
+  return hasil;
+}
+
 async function seed() {
   await sequelize.sync();
+  const [kram, jerawat, pusing] = await seedGejalaBawaan();
 
   const sudahAda = await User.count({ where: { email: 'nana@moonly.com' } });
   if (sudahAda) {
@@ -30,11 +44,11 @@ async function seed() {
   });
 
   // 3 cycles (milik Nana, jarak 28 hari)
-  const c1 = await Cycle.create({
+  await Cycle.create({
     user_id: nana.id, start_date: '2026-09-02', end_date: '2026-09-07',
     flow_intensity: 'Sedang', notes: 'Siklus normal'
   });
-  const c2 = await Cycle.create({
+  await Cycle.create({
     user_id: nana.id, start_date: '2026-09-30', end_date: '2026-10-05',
     flow_intensity: 'Banyak', notes: 'Hari kedua agak nyeri'
   });
@@ -42,11 +56,6 @@ async function seed() {
     user_id: nana.id, start_date: '2026-10-28', end_date: '2026-11-02',
     flow_intensity: 'Sedang', notes: null
   });
-
-  // 3 custom_symptoms
-  const kram = await CustomSymptom.create({ user_id: nana.id, name: 'Kram' });
-  const jerawat = await CustomSymptom.create({ user_id: nana.id, name: 'Jerawat' });
-  const pusing = await CustomSymptom.create({ user_id: nana.id, name: 'Sakit kepala' });
 
   // 3 daily_logs
   const l1 = await DailyLog.create({
@@ -81,7 +90,7 @@ async function seed() {
     remind_at: new Date('2026-12-20T20:00:00+07:00'), is_active: false
   });
 
-  console.log('Seed selesai: 3 data untuk tiap tabel.');
+  console.log('Seed selesai.');
 }
 
 seed()
